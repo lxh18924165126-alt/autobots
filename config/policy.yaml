@@ -1,0 +1,41 @@
+users:
+  "*":
+    name: "默认用户"
+    roles: ["demo"]
+    allowed_tools: ["*"]
+  "example_userid":
+    name: "管理员"
+    roles: ["admin", "ops"]
+    allowed_tools: ["*"]
+  "example_operator_userid":
+    name: "示例运维用户"
+    roles: ["demo"]
+    allowed_tools:
+      - introduce_robot_skills
+      - small_talk_chat
+      - forget_current_memory
+      - test_private_reply
+      - test_group_reply
+      - send_demo_group_file
+      - send_middleware_installer_package
+      - send_parameterized_platform_installer_package
+      - create_private_approval_todo
+      - apply_activation_code
+      - create_pmgo_task
+      - create_pmgo_task_batch
+groups:
+  "example_conversation_id":
+    allowed_tools: ["*"]
+  "example_open_conversation_id":
+    allowed_tools: ["*"]
+risk:
+  L0:
+    require_confirmation: false
+  L1:
+    require_confirmation: false
+  L2:
+    require_confirmation: true
+  L3:
+    require_confirmation: true
+  L4:
+    deny: true

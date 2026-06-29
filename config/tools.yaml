@@ -1,0 +1,189 @@
+tools:
+  - name: introduce_robot_skills
+    description: "技能介绍工具；当用户询问机器人会什么、有哪些工具、有哪些技能或能做什么时调用，使用本地 Ollama 小模型基于当前可用工具摘要生成简短介绍"
+    type: python_function
+    risk_level: L0
+    enabled: true
+    timeout_seconds: 60
+    response_target: current_session
+    response_format: text
+    args_schema:
+      message:
+        type: string
+        required: false
+  - name: small_talk_chat
+    description: "闲聊工具；当用户只是问候、闲聊、表达情绪或不需要现有业务工具时调用，使用本地 Ollama 小模型生成自然回复"
+    type: python_function
+    risk_level: L0
+    enabled: true
+    timeout_seconds: 60
+    response_target: current_session
+    response_format: text
+    args_schema:
+      message:
+        type: string
+        required: true
+  - name: forget_current_memory
+    description: "清除当前会话中当前用户的机器人记忆；当用户要求忘掉、清除、删除当前群聊/私聊里自己的记忆时调用。只能清除当前 conversationId + senderStaffId 分区，不能清除其他用户或其他群聊记忆。"
+    type: python_function
+    risk_level: L1
+    enabled: true
+    timeout_seconds: 10
+    response_target: current_session
+    response_format: text
+  - name: system_status
+    description: "查询当前 Windows 服务器 CPU、内存、磁盘状态"
+    type: python_function
+    risk_level: L0
+    enabled: true
+    timeout_seconds: 10
+  - name: windows_service_status
+    description: "查询指定 Windows 服务状态"
+    type: windows_command
+    risk_level: L0
+    enabled: true
+    timeout_seconds: 10
+    command_template:
+      - "sc.exe"
+      - "query"
+      - "{{service_name}}"
+    args_schema:
+      service_name:
+        type: string
+        pattern: "^[A-Za-z0-9_.-]{1,80}$"
+        required: true
+  - name: restart_windows_service
+    description: "重启指定 Windows 服务，默认高风险，需要确认"
+    type: windows_command
+    risk_level: L3
+    enabled: false
+    requires_confirmation: true
+    timeout_seconds: 60
+    command_template:
+      - "powershell.exe"
+      - "-NoProfile"
+      - "-ExecutionPolicy"
+      - "Bypass"
+      - "-Command"
+      - "Restart-Service -Name '{{service_name}}' -Force"
+    args_schema:
+      service_name:
+        type: string
+        pattern: "^[A-Za-z0-9_.-]{1,80}$"
+        required: true
+  - name: generate_text_report
+    description: "生成一个测试报告文件"
+    type: python_function
+    risk_level: L1
+    enabled: true
+    timeout_seconds: 20
+  - name: test_private_reply
+    description: "测试私聊回复工具；当用户要求测试私聊、私信或私聊回复时调用，执行结果由机器人主动私聊发送给当前用户"
+    type: python_function
+    risk_level: L0
+    enabled: true
+    timeout_seconds: 5
+    response_target: private
+    response_format: text
+    args_schema:
+      message:
+        type: string
+        required: false
+  - name: test_group_reply
+    description: "测试群聊回复工具；当用户要求测试群聊、群内回复或发到群里时调用，执行结果回复到当前群聊会话"
+    type: python_function
+    risk_level: L0
+    enabled: true
+    timeout_seconds: 5
+    response_target: group
+    response_format: text
+    args_schema:
+      message:
+        type: string
+        required: false
+  - name: send_demo_group_file
+    description: "测试群聊文件发送工具；当用户要求发送测试文件、发送图片文件或发送默认文件到群聊时调用，默认发送 workspace/demo-files/6c6ee6a5a15ac0a5188b1b3e82c5d737.png"
+    type: python_function
+    risk_level: L0
+    enabled: true
+    timeout_seconds: 10
+    response_target: group
+    response_format: text
+  - name: send_middleware_installer_package
+    description: "发送中间件平台安装包下载链接；当用户要求发送中间件平台安装包、安装程序或本周发布包到当前群聊时调用，会按最新安装包打包时间往前 7 天整理 git 改动简介并发送本服务下载页链接。若用户提到激活码、授权码或注册码，不要调用本工具，应改用 apply_activation_code。"
+    type: python_function
+    risk_level: L1
+    enabled: true
+    timeout_seconds: 120
+    allow_any_group: true
+    response_target: group
+    response_format: markdown
+  - name: send_parameterized_platform_installer_package
+    description: "发送参数化平台安装包下载链接；当用户要求发送参数化平台安装包、参数化平台安装程序、参数化发布包或 SwParaPlatform2 安装包到当前群聊时调用，会按最新安装包打包时间往前 7 天整理 git 改动简介并发送本服务下载页链接。若用户提到参数化激活码、激活码、授权码或注册码，不要调用本工具，应改用 apply_activation_code。"
+    type: python_function
+    risk_level: L1
+    enabled: true
+    timeout_seconds: 120
+    allow_any_group: true
+    response_target: group
+    response_format: markdown
+  - name: create_private_approval_todo
+    description: "创建私聊审批测试工作待办；当授权用户要求发起私聊审批测试、创建审批待办、创建待办或创建个人待办时调用，优先为当前发起人创建钉钉工作待办，缺少发起人上下文时回退配置目标列表，点击进入本服务工作待办详情页"
+    type: python_function
+    risk_level: L1
+    enabled: true
+    requires_confirmation: false
+    timeout_seconds: 60
+    response_target: current_session
+    response_format: markdown
+  - name: apply_activation_code
+    description: "申请激活码审批工具；当用户在群聊或私聊中申请、索要、生成项目激活码/授权码/注册码时调用，包括参数化激活码、中间件激活码、平台授权码等说法。工具会先结合用户原文和激活码系统项目列表抽取项目名称、申请理由和数量；项目名称必须来自激活码系统项目列表，不能选择“全部”；数量缺省为 1，最大 20。工具会创建激活码系统审批请求和审批待办，受理回复只提示示例审批人 A 审批。"
+    type: python_function
+    risk_level: L1
+    enabled: true
+    requires_confirmation: false
+    timeout_seconds: 60
+    allow_any_group: true
+    response_target: current_session
+    response_format: text
+    args_schema:
+      project_name:
+        type: string
+        required: false
+      reason:
+        type: string
+        required: false
+      quantity:
+        type: integer
+        required: false
+  - name: create_pmgo_task
+    description: "PMGO 任务创建工具；当用户在群聊 @ 机器人或私聊中明确要求创建、记录、登记、新增、提交任务/需求/问题/缺陷/工作项时调用。工具会先拉取 PMGO 项目列表，结合用户原文和群名推断所属项目；低置信度时追问一次，仍无法识别则放入未知产品项目。普通咨询、流程说明、查询类消息不得调用本工具。"
+    type: python_function
+    risk_level: L1
+    enabled: true
+    requires_confirmation: false
+    timeout_seconds: 60
+    allow_any_group: true
+    response_target: current_session
+    response_format: markdown
+    args_schema:
+      message:
+        type: string
+        required: false
+  - name: create_pmgo_task_batch
+    description: "PMGO 批量任务创建工具；当用户要求批量创建任务、拆分大量需求、多条需求建单、一批需求创建工作项时调用。工具会先分析并拆分用户提供的大段需求文本，推断同一批次所属项目；项目低置信时先追问项目名；拆分完成后只发送群内预览和确认指令，用户确认后才批量创建 PMGO 工作项并用一条 Markdown 汇总每条任务链接。普通单条建单继续使用 create_pmgo_task。"
+    type: python_function
+    risk_level: L1
+    enabled: true
+    requires_confirmation: false
+    timeout_seconds: 120
+    allow_any_group: true
+    response_target: current_session
+    response_format: markdown
+    args_schema:
+      mode:
+        type: string
+        required: false
+      batch_no:
+        type: string
+        required: false

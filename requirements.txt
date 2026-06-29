@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pydantic>=2
+pydantic-settings
+httpx
+SQLAlchemy>=2
+PyYAML
+python-dotenv
+psutil
+pytest
+pytest-asyncio
+ruff
+langgraph
+langgraph-checkpoint-sqlite
+aiosqlite
+mem0ai

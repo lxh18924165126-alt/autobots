@@ -1,0 +1,4 @@
+interface:
+  display_name: "AgentHub Multi-Agent Workflow"
+  short_description: "智能选择 Codex 子智能体或 AgentHub 来完成多 Agent 协作。"
+  default_prompt: "根据任务复杂度选择单 Agent、Codex 子智能体或 AgentHub 工作流，并完成探索、规划、实现、验证和汇总。"

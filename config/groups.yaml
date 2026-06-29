@@ -1,0 +1,13 @@
+groups:
+  "example_conversation_id":
+    name: "测试群"
+    enabled: true
+    open_conversation_id: ""
+    require_at: true
+    allowed_tools: ["*"]
+  "example_open_conversation_id":
+    name: "示例业务群"
+    enabled: true
+    open_conversation_id: "example_open_conversation_id"
+    require_at: true
+    allowed_tools: ["*"]
